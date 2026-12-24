@@ -12,17 +12,28 @@ enum class UnitsMode(val label: String) { Auto("Auto"), Km("Km"), Miles("Mi") }
 
 enum class ThemeMode(val label: String) { System("System"), Light("Light"), Dark("Dark") }
 
+enum class PaletteStyle(val label: String) {
+    TonalSpot("Tonal spot"),
+    Vibrant("Vibrant"),
+    Fidelity("Fidelity"),
+    FruitSalad("Fruit salad"),
+    Monochromatic("Monochromatic"),
+}
+
 data class Settings(
     val name: String = "",
     val voice: Boolean = true,
     val keepScreenOn: Boolean = true,
     val units: UnitsMode = UnitsMode.Auto,
     val theme: ThemeMode = ThemeMode.System,
+    val paletteStyle: PaletteStyle = PaletteStyle.TonalSpot,
+    val seedColor: Int? = null,
     val avatarVersion: Int = 0,
     val haptics: Boolean = true,
     val rotateGestures: Boolean = true,
     val tiltGestures: Boolean = true,
     val autoNight: Boolean = true,
+    val materialGlass: Boolean = false,
     val mapStyle: MapStyleOption? = null,
     val oobeDone: Boolean = false,
 )
@@ -36,6 +47,8 @@ class SettingsStore(private val context: Context) {
         val o = runCatching { JSONObject(prefs.getString("settings", "{}") ?: "{}") }.getOrNull() ?: return Settings()
         val units = runCatching { UnitsMode.valueOf(o.getString("units")) }.getOrDefault(UnitsMode.Auto)
         val theme = runCatching { ThemeMode.valueOf(o.getString("theme")) }.getOrDefault(ThemeMode.System)
+        val palette = runCatching { PaletteStyle.valueOf(o.getString("paletteStyle")) }.getOrDefault(PaletteStyle.TonalSpot)
+        val seed = if (o.has("seedColor")) o.optInt("seedColor") or 0xFF000000.toInt() else null
         val style = runCatching { MapStyleOption.valueOf(o.getString("mapStyle")) }.getOrNull()
         val name = o.optString("name", "").take(24)
         return Settings(
@@ -44,10 +57,13 @@ class SettingsStore(private val context: Context) {
             keepScreenOn = o.optBoolean("keepScreenOn", true),
             units = units,
             theme = theme,
+            paletteStyle = palette,
+            seedColor = seed,
             haptics = o.optBoolean("haptics", true),
             rotateGestures = o.optBoolean("rotateGestures", true),
             tiltGestures = o.optBoolean("tiltGestures", true),
             autoNight = o.optBoolean("autoNight", true),
+            materialGlass = o.optBoolean("materialGlass", false),
             mapStyle = style,
             oobeDone = o.optBoolean("oobeDone", false),
         )
@@ -60,11 +76,14 @@ class SettingsStore(private val context: Context) {
             .put("keepScreenOn", settings.keepScreenOn)
             .put("units", settings.units.name)
             .put("theme", settings.theme.name)
+            .put("paletteStyle", settings.paletteStyle.name)
             .put("haptics", settings.haptics)
             .put("rotateGestures", settings.rotateGestures)
             .put("tiltGestures", settings.tiltGestures)
             .put("autoNight", settings.autoNight)
+            .put("materialGlass", settings.materialGlass)
             .put("oobeDone", settings.oobeDone)
+        if (settings.seedColor != null) o.put("seedColor", settings.seedColor)
         if (settings.mapStyle != null) o.put("mapStyle", settings.mapStyle.name)
         prefs.edit().putString("settings", o.toString()).apply()
     }

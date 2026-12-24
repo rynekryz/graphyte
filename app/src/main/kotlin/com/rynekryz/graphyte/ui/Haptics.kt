@@ -22,38 +22,97 @@ private fun Context.vibratorOrNull(): Vibrator? {
     return cachedVibrator
 }
 
-private fun Vibrator.oneShot(durationMs: Long, amplitude: Int = VibrationEffect.DEFAULT_AMPLITUDE) {
+private data class HapticPattern(
+    val primitives: List<Pair<Int, Float>>,
+    val timings: LongArray,
+    val amplitudes: IntArray,
+    val fallbackDurationMs: Long,
+)
+
+private fun Vibrator.play(pattern: HapticPattern) {
     if (!hasVibrator()) return
-    runCatching { vibrate(VibrationEffect.createOneShot(durationMs, amplitude)) }
+    if (pattern.primitives.isNotEmpty() && supportsPrimitives(pattern)) {
+        val played = runCatching {
+            val composition = VibrationEffect.startComposition()
+            pattern.primitives.forEach { (primitive, scale) -> composition.addPrimitive(primitive, scale) }
+            vibrate(composition.compose())
+        }.isSuccess
+        if (played) return
+    }
+    val played = runCatching {
+        val effect = if (hasAmplitudeControl()) {
+            VibrationEffect.createWaveform(pattern.timings, pattern.amplitudes, -1)
+        } else {
+            VibrationEffect.createWaveform(pattern.timings, -1)
+        }
+        vibrate(effect)
+    }.isSuccess
+    if (played) return
+    runCatching {
+        vibrate(VibrationEffect.createOneShot(pattern.fallbackDurationMs, VibrationEffect.DEFAULT_AMPLITUDE))
+    }
 }
 
-private fun Vibrator.pattern(timings: LongArray, amplitudes: IntArray) {
-    if (!hasVibrator()) return
-    runCatching { vibrate(VibrationEffect.createWaveform(timings, amplitudes, -1)) }
-}
+private fun Vibrator.supportsPrimitives(pattern: HapticPattern): Boolean = runCatching {
+    areAllPrimitivesSupported(*pattern.primitives.map { it.first }.toIntArray())
+}.getOrDefault(false)
 
 class Haptics(
     private val vibrator: Vibrator?,
     private val enabled: () -> Boolean,
 ) {
+    private val tickPattern = HapticPattern(
+        primitives = listOf(VibrationEffect.Composition.PRIMITIVE_TICK to 0.7f),
+        timings = longArrayOf(0, 20),
+        amplitudes = intArrayOf(0, 90),
+        fallbackDurationMs = 20,
+    )
+
+    private val clickPattern = HapticPattern(
+        primitives = listOf(VibrationEffect.Composition.PRIMITIVE_CLICK to 0.85f),
+        timings = longArrayOf(0, 25),
+        amplitudes = intArrayOf(0, 150),
+        fallbackDurationMs = 25,
+    )
+
+    private val confirmPattern = HapticPattern(
+        primitives = listOf(
+            VibrationEffect.Composition.PRIMITIVE_QUICK_RISE to 0.7f,
+            VibrationEffect.Composition.PRIMITIVE_THUD to 0.9f,
+        ),
+        timings = longArrayOf(0, 12, 40, 18),
+        amplitudes = intArrayOf(0, 140, 0, 200),
+        fallbackDurationMs = 60,
+    )
+
+    private val rejectPattern = HapticPattern(
+        primitives = listOf(
+            VibrationEffect.Composition.PRIMITIVE_THUD to 0.8f,
+            VibrationEffect.Composition.PRIMITIVE_THUD to 0.6f,
+        ),
+        timings = longArrayOf(0, 20, 60, 20, 60, 20),
+        amplitudes = intArrayOf(0, 180, 0, 180, 0, 180),
+        fallbackDurationMs = 100,
+    )
+
     fun tick() {
         if (!enabled()) return
-        vibrator?.oneShot(20, 90)
+        vibrator?.play(tickPattern)
     }
 
     fun click() {
         if (!enabled()) return
-        vibrator?.oneShot(25, 150)
+        vibrator?.play(clickPattern)
     }
 
     fun confirm() {
         if (!enabled()) return
-        vibrator?.pattern(longArrayOf(0, 12, 40, 18), intArrayOf(0, 140, 0, 200))
+        vibrator?.play(confirmPattern)
     }
 
     fun reject() {
         if (!enabled()) return
-        vibrator?.pattern(longArrayOf(0, 20, 60, 20, 60, 20), intArrayOf(0, 180, 0, 180, 0, 180))
+        vibrator?.play(rejectPattern)
     }
 }
 

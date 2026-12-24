@@ -58,6 +58,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.rynekryz.graphyte.data.Place
+import com.rynekryz.graphyte.ui.glass.GlassCorners
+import com.rynekryz.graphyte.ui.glass.GlassScope
 import com.rynekryz.graphyte.ui.theme.Symbol
 
 @Composable
@@ -83,6 +85,7 @@ fun SearchPill(
     avatar: android.graphics.Bitmap?,
     name: String,
     modifier: Modifier = Modifier,
+    glassScope: GlassScope? = null,
 ) {
     val press = remember { MutableInteractionSource() }
     var greeted by remember { mutableStateOf(true) }
@@ -90,16 +93,9 @@ fun SearchPill(
         delay(2400)
         greeted = false
     }
-    Surface(
-        onClick = onClick,
-        interactionSource = press,
-        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp).pressScale(press),
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        shadowElevation = 6.dp,
-    ) {
+    val row = @Composable {
         Row(
-            Modifier.padding(start = 20.dp, end = 12.dp).heightIn(min = 60.dp),
+            Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp).heightIn(min = 60.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Symbol(
@@ -156,6 +152,29 @@ fun SearchPill(
             }
         }
     }
+    if (glassScope != null) {
+        with(glassScope) {
+            Box(
+                modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .glass(
+                        corners = GlassCorners(30.dp),
+                        tint = MaterialTheme.colorScheme.surfaceContainerHighest.glassTint(),
+                    )
+                    .clickable(interactionSource = press, indication = null, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
+            ) { row() }
+        }
+    } else {
+        Surface(
+            onClick = onClick,
+            interactionSource = press,
+            modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp).pressScale(press),
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+            shadowElevation = 6.dp,
+        ) { row() }
+    }
 }
 
 @Composable
@@ -167,8 +186,9 @@ fun PlaceSheet(
     onDirections: () -> Unit,
     onSave: () -> Unit,
     onShare: () -> Unit,
+    glassScope: GlassScope? = null,
 ) {
-    Surface(shape = SheetShape, color = MaterialTheme.colorScheme.surfaceContainer, shadowElevation = 8.dp) {
+    val sheet = @Composable {
         Column(Modifier.navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 16.dp)) {
             DragHandle()
             Row(verticalAlignment = Alignment.Top) {
@@ -215,6 +235,18 @@ fun PlaceSheet(
                 }
             }
         }
+    }
+    if (glassScope != null) {
+        with(glassScope) {
+            Box(
+                Modifier.fillMaxWidth().glass(
+                    corners = SheetGlassCorners,
+                    tint = MaterialTheme.colorScheme.surfaceContainer.glassTint(),
+                )
+            ) { sheet() }
+        }
+    } else {
+        Surface(shape = SheetShape, color = MaterialTheme.colorScheme.surfaceContainer, shadowElevation = 8.dp) { sheet() }
     }
 }
 

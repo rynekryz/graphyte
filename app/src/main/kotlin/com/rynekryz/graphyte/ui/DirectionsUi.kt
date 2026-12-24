@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.rynekryz.graphyte.data.MY_LOCATION
 import com.rynekryz.graphyte.data.TravelMode
+import com.rynekryz.graphyte.ui.glass.GlassScope
 import com.rynekryz.graphyte.ui.theme.Symbol
 import com.rynekryz.graphyte.util.formatDistance
 import com.rynekryz.graphyte.util.formatDuration
@@ -77,13 +78,9 @@ fun DirectionsTopCard(
     onEditDestination: () -> Unit,
     onMode: (TravelMode) -> Unit,
     modifier: Modifier = Modifier,
+    glassScope: GlassScope? = null,
 ) {
-    Surface(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 12.dp),
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shadowElevation = 6.dp,
-    ) {
+    val card = @Composable {
         Column(Modifier.padding(vertical = 8.dp)) {
             Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack) { Symbol("arrow_back") }
@@ -126,6 +123,24 @@ fun DirectionsTopCard(
             }
         }
     }
+    val base = modifier.fillMaxWidth().padding(horizontal = 12.dp)
+    if (glassScope != null) {
+        with(glassScope) {
+            Box(
+                base.glass(
+                    corners = CardGlassCorners,
+                    tint = MaterialTheme.colorScheme.surfaceContainerHigh.glassTint(),
+                )
+            ) { card() }
+        }
+    } else {
+        Surface(
+            modifier = base,
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shadowElevation = 6.dp,
+        ) { card() }
+    }
 }
 
 @Composable
@@ -135,8 +150,9 @@ fun DirectionsSheet(
     onStart: () -> Unit,
     onToggleSteps: () -> Unit,
     onRetry: () -> Unit,
+    glassScope: GlassScope? = null,
 ) {
-    Surface(shape = SheetShape, color = MaterialTheme.colorScheme.surfaceContainer, shadowElevation = 8.dp) {
+    val sheet = @Composable {
         Column(Modifier.navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 16.dp)) {
             DragHandle()
             val r = d.route
@@ -215,17 +231,24 @@ fun DirectionsSheet(
             }
         }
     }
+    if (glassScope != null) {
+        with(glassScope) {
+            Box(
+                Modifier.fillMaxWidth().glass(
+                    corners = SheetGlassCorners,
+                    tint = MaterialTheme.colorScheme.surfaceContainer.glassTint(),
+                )
+            ) { sheet() }
+        }
+    } else {
+        Surface(shape = SheetShape, color = MaterialTheme.colorScheme.surfaceContainer, shadowElevation = 8.dp) { sheet() }
+    }
 }
 
 @Composable
-fun NavigationBanner(nav: NavState, modifier: Modifier = Modifier) {
+fun NavigationBanner(nav: NavState, modifier: Modifier = Modifier, glassScope: GlassScope? = null) {
     val step = nav.route.steps.getOrNull(nav.nextStep)
-    Surface(
-        modifier = modifier.fillMaxWidth().padding(12.dp),
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.primaryContainer,
-        shadowElevation = 8.dp,
-    ) {
+    val banner = @Composable {
         Row(Modifier.padding(horizontal = 20.dp, vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
             Symbol(
                 if (nav.arrived) "sports_score" else step?.icon ?: "straight",
@@ -252,13 +275,31 @@ fun NavigationBanner(nav: NavState, modifier: Modifier = Modifier) {
             }
         }
     }
+    val base = modifier.fillMaxWidth().padding(12.dp)
+    if (glassScope != null) {
+        with(glassScope) {
+            Box(
+                base.glass(
+                    corners = CardGlassCorners,
+                    tint = MaterialTheme.colorScheme.primaryContainer.glassTint(),
+                )
+            ) { banner() }
+        }
+    } else {
+        Surface(
+            modifier = base,
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.primaryContainer,
+            shadowElevation = 8.dp,
+        ) { banner() }
+    }
 }
 
 @Composable
-fun NavigationBottomBar(nav: NavState, onExit: () -> Unit) {
+fun NavigationBottomBar(nav: NavState, onExit: () -> Unit, glassScope: GlassScope? = null) {
     val context = LocalContext.current
     val eta = DateFormat.getTimeFormat(context).format(Date(System.currentTimeMillis() + (nav.remainingDuration * 1000).toLong()))
-    Surface(shape = SheetShape, color = MaterialTheme.colorScheme.surfaceContainer, shadowElevation = 8.dp) {
+    val bar = @Composable {
         Row(
             Modifier.navigationBarsPadding().padding(horizontal = 24.dp, vertical = 20.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -287,5 +328,17 @@ fun NavigationBottomBar(nav: NavState, onExit: () -> Unit) {
                 Text("Exit")
             }
         }
+    }
+    if (glassScope != null) {
+        with(glassScope) {
+            Box(
+                Modifier.fillMaxWidth().glass(
+                    corners = SheetGlassCorners,
+                    tint = MaterialTheme.colorScheme.surfaceContainer.glassTint(),
+                )
+            ) { bar() }
+        }
+    } else {
+        Surface(shape = SheetShape, color = MaterialTheme.colorScheme.surfaceContainer, shadowElevation = 8.dp) { bar() }
     }
 }

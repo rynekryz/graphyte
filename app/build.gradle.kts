@@ -18,8 +18,8 @@ android {
         applicationId = "com.rynekryz.graphyte"
         minSdk = 31
         targetSdk = 37
-        versionCode = 9
-        versionName = "1.1.5"
+        versionCode = 10
+        versionName = "1.2.0"
     }
 
     signingConfigs {
@@ -70,6 +70,8 @@ dependencies {
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.material3:material3:1.5.0-beta02")
     implementation("androidx.compose.material3:material3-adaptive-navigation-suite")
+    implementation("androidx.compose.material:material-icons-core")
+    implementation("com.google.android.material:material:1.14.0")
     implementation("androidx.core:core-ktx:1.17.0")
     implementation("androidx.activity:activity-compose:1.11.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.4")

@@ -7,7 +7,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rynekryz.graphyte.data.ThemeMode
 import com.rynekryz.graphyte.ui.MapViewModel
@@ -32,7 +34,16 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.Dark -> true
                 ThemeMode.System -> isSystemInDarkTheme()
             }
-            GraphyteTheme(dark = dark) {
+            SideEffect {
+                val controller = WindowCompat.getInsetsController(window, window.decorView)
+                controller.isAppearanceLightStatusBars = !dark
+                controller.isAppearanceLightNavigationBars = !dark
+            }
+            GraphyteTheme(
+                dark = dark,
+                seedColor = settings.seedColor,
+                paletteStyle = settings.paletteStyle,
+            ) {
                 GraphyteApp(vm)
             }
         }

@@ -44,6 +44,7 @@ import org.maplibre.android.location.OnCameraTrackingChangedListener
 import org.maplibre.android.location.modes.CameraMode
 import org.maplibre.android.location.modes.RenderMode
 import org.maplibre.android.maps.MapLibreMap
+import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.LineLayer
@@ -140,6 +141,7 @@ fun GraphyteView(
     locationColor: Color,
     rotateGestures: Boolean = true,
     tiltGestures: Boolean = true,
+    glass: Boolean = false,
     onTap: (MapTap) -> Unit,
     onLongPress: (GeoPoint) -> Unit,
     onBearing: (Float) -> Unit,
@@ -149,7 +151,9 @@ fun GraphyteView(
 ) {
     val context = LocalContext.current
     val density = context.resources.displayMetrics.density
-    val holder = remember { MapHolder(MapView(context)) }
+    val holder = remember {
+        MapHolder(MapView(context, MapLibreMapOptions.createFromAttributes(context).textureMode(glass)))
+    }
     var mapReady by remember { mutableStateOf(false) }
     var styleVersion by remember { mutableIntStateOf(0) }
     val currentStyleUrl by rememberUpdatedState(styleUrl)

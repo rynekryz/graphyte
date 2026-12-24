@@ -15,3 +15,5 @@
 *.keystore
 keystore.properties
 google-services.json
+
+todo.md

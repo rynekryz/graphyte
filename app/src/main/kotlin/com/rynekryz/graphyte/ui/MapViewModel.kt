@@ -17,6 +17,7 @@ import com.rynekryz.graphyte.data.MY_LOCATION
 import com.rynekryz.graphyte.data.MapStyleOption
 import com.rynekryz.graphyte.data.MapTap
 import com.rynekryz.graphyte.data.LastCamera
+import com.rynekryz.graphyte.data.PaletteStyle
 import com.rynekryz.graphyte.data.Place
 import com.rynekryz.graphyte.data.RouteInfo
 import com.rynekryz.graphyte.data.SavedStore
@@ -183,6 +184,11 @@ class MapViewModel(app: Application) : AndroidViewModel(app) {
 
     fun setTheme(theme: ThemeMode) = updateSettings { it.copy(theme = theme) }
 
+    fun setPaletteStyle(style: PaletteStyle) = updateSettings { it.copy(paletteStyle = style) }
+
+    fun setSeedColor(color: Int?) =
+        updateSettings { it.copy(seedColor = color?.let { c -> c or 0xFF000000.toInt() }) }
+
     fun setHaptics(on: Boolean) = updateSettings { it.copy(haptics = on) }
 
     fun setRotateGestures(on: Boolean) = updateSettings { it.copy(rotateGestures = on) }
@@ -190,6 +196,8 @@ class MapViewModel(app: Application) : AndroidViewModel(app) {
     fun setTiltGestures(on: Boolean) = updateSettings { it.copy(tiltGestures = on) }
 
     fun setAutoNight(on: Boolean) = updateSettings { it.copy(autoNight = on) }
+
+    fun setMaterialGlass(on: Boolean) = updateSettings { it.copy(materialGlass = on) }
 
     fun completeOobe() = updateSettings { it.copy(oobeDone = true) }
 

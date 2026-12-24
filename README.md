@@ -40,6 +40,8 @@
 - On-device voice guidance, so it can still tell you where to go when you're offline
 - A profile button in the search bar that opens settings, Google Maps style
 - Voice, distance units (auto/km/miles), theme, and one-tap history clearing
+- Device palette or any custom color, with tonal spot, vibrant, fidelity, fruit salad, and monochromatic styles
+- Material glass controls on Android 16+, with a smooth fallback everywhere else
 - Profile photo picked from your gallery and saved locally only
 - A proper `User-Agent`, so we stay polite to the OSM tools
 - Material 3 with adaptive navigation, dark and light

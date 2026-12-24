@@ -50,6 +50,7 @@ private val licenseEntries = listOf(
     LicenseEntry("OkHttp", "HTTP client by Square · Apache License 2.0", R.raw.license_apache2),
     LicenseEntry("MapLibre Android", "map rendering engine · BSD 2-Clause", R.raw.license_bsd2),
     LicenseEntry("Google Sans Flex", "Device font by Google, used through the system font family", null),
+    LicenseEntry("MaterialGlass", "Liquid glass components by Rikin Marfatia · MIT License", R.raw.license_mit),
 )
 
 @Composable
